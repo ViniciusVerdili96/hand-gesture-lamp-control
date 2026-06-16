@@ -1,0 +1,82 @@
+// ==============================================
+// CONTROLE DE LÂMPADA POR RECONHECIMENTO DE MÃOS
+// Arduino Sainsmart UNO R3
+// Pino 12 conectado ao RELÉ
+// ==============================================
+
+const int lampPin = 12;     // Pino 12 conectado ao sinal do relé
+int estadoLampada = 0;      // 0 = apagada, 1 = acesa
+int comandoRecebido = 0;    // Para debug
+
+void setup() {
+  // Configurar o pino do relé como SAÍDA
+  pinMode(lampPin, OUTPUT);
+  
+  // Iniciar com a lâmpada APAGADA (relé desligado)
+  digitalWrite(lampPin, LOW);
+  
+  // Iniciar comunicação serial com o computador
+  Serial.begin(9600);
+  
+  // Aguardar estabilização (importante para o Python)
+  delay(2000);
+  
+  // Mensagem de inicialização
+  Serial.println("=================================");
+  Serial.println("ARDUINO PRONTO PARA RECEBER COMANDOS");
+  Serial.println("=================================");
+  Serial.println("Aguardando conexao com o Python...");
+  Serial.println("");
+  Serial.println("Comandos esperados:");
+  Serial.println("  '1' - Ligar lampada (Mao aberta)");
+  Serial.println("  '0' - Desligar lampada (Mao fechada)");
+  Serial.println("=================================");
+}
+
+void loop() {
+  // Verificar se recebeu algum dado do Python
+  if (Serial.available() > 0) {
+    
+    // Ler o caractere enviado
+    char comando = Serial.read();
+    
+    // Mostrar no monitor serial o que foi recebido
+    Serial.print("Comando recebido: ");
+    Serial.println(comando);
+    
+    // Verificar qual comando foi enviado
+    if (comando == '1') {
+      // Mão ABERTA detectada - ACENDER a lâmpada
+      digitalWrite(lampPin, HIGH);   // Relé liga (fecha o circuito)
+      estadoLampada = 1;
+      
+      // Mensagens de confirmação
+      Serial.println(">>> LAMPADA ACESA (Mao aberta detectada) <<<");
+      Serial.println("Rele LIGADO - Lampada acesa!");
+    }
+    else if (comando == '0') {
+      // Mão FECHADA detectada - APAGAR a lâmpada
+      digitalWrite(lampPin, LOW);    // Relé desliga (abre o circuito)
+      estadoLampada = 0;
+      
+      // Mensagens de confirmação
+      Serial.println(">>> LAMPADA APAGADA (Mao fechada detectada) <<<");
+      Serial.println("Rele DESLIGADO - Lampada apagada!");
+    }
+    else {
+      // Comando inválido
+      Serial.print("Comando invalido recebido: ");
+      Serial.println(comando);
+      Serial.println("Envie apenas '1' (ligar) ou '0' (desligar)");
+    }
+    
+    // Enviar confirmação de volta para o Python (opcional)
+    if (estadoLampada == 1) {
+      Serial.println("STATUS: Lampada ACESA");
+    } else {
+      Serial.println("STATUS: Lampada APAGADA");
+    }
+    
+    Serial.println("---------------------------------");
+  }
+}
