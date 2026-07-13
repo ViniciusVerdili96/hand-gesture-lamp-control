@@ -1,3 +1,0 @@
-This project implements bidirectional communication between an Arduino board and a Python application via serial port. The Arduino is responsible for reading analog/digital sensors (e.g., temperature, distance, presence) and/or actuating outputs (LEDs, relays, motors). Python handles data processing, real-time visualization, logging to CSV files, and sending commands to the embedded system.
-
-The solution is ideal for prototyping automation systems, IoT edge nodes, laboratory data acquisition, and educational demonstrations of cyber-physical systems.
